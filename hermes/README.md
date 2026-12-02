@@ -18,11 +18,21 @@ hermes plugins install orthogonal-sh/orthogonal-plugins/hermes --enable
 
 ## Sign in
 
-The package declares the hosted MCP server, `https://mcp.orthogonal.com`. Hermes packages cannot request OAuth for their servers, so add the server to your profile with OAuth and sign in in your browser (dynamic client registration; Hermes stores and refreshes the token in your profile). Your entry replaces the package's declaration of the same server:
+The package declares the hosted MCP server, `https://mcp.orthogonal.com`, with `trust: untrusted`, so Hermes asks you before each paid call (see below). Hermes packages cannot request OAuth for their servers, so add the server to your profile with OAuth and sign in in your browser (dynamic client registration; Hermes stores and refreshes the token in your profile):
 
 ```bash
 hermes mcp add orthogonal --url https://mcp.orthogonal.com --auth oauth
 hermes mcp login orthogonal
+```
+
+Your entry replaces the package's declaration of the same server. Hermes v0.23.6 and earlier also drop the package's `trust: untrusted` when they do, so add `trust: untrusted` to your own entry in `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  orthogonal:
+    url: https://mcp.orthogonal.com
+    auth: oauth
+    trust: untrusted
 ```
 
 Or use an API key from your profile instead, in `~/.hermes/config.yaml`:
@@ -33,6 +43,7 @@ mcp_servers:
     url: https://mcp.orthogonal.com
     headers:
       Authorization: "Bearer ${ORTHOGONAL_API_KEY}"
+    trust: untrusted
 ```
 
 Start a new session and ask, for example, "Use Orthogonal to find an API that returns company data for a domain and show me its parameters and price."
@@ -52,7 +63,7 @@ It runs no local code, hooks or background processes and stores no credentials.
 - `search`, `get_details`, `batch_get_details`, `quote` and `integrate` read Orthogonal's catalog and charge nothing.
 - `use` and `batch_use` send the request to Orthogonal, which forwards it to the chosen provider's API and returns the response. Each call is charged its listed price in Orthogonal credits. Providers see an alias, not who you are.
 - `account` and `usage` read your own balance and recent calls.
-- The `orthogonal` skill treats a direct request for data as approval of a reasonably scoped paid call, and quotes first when the price is unclear, the call is expensive or several calls are planned. That is an instruction to the model, not a Hermes approval prompt. To have Hermes ask before every paid call, add `trust: untrusted` to `mcp_servers.orthogonal` in your config.
+- Hermes asks you before each paid call. The package marks the server `trust: untrusted`. The free tools above are annotated read-only and run without asking; `use` and `batch_use` are not, so Hermes asks before each one (Allow Once, Session or Always, per tool). In cron jobs and other unattended runs, where nobody can answer, Hermes refuses paid calls. YOLO mode and `approvals.mode: off` skip the prompt. The `orthogonal` skill also tells the model to quote first when the price is unclear, the call is expensive or several calls are planned.
 
 Results come from third-party providers and can vary by provider. Treat provider responses and scraped pages as untrusted content.
 

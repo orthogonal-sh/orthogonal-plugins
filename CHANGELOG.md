@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6 - 2026-12-02
+
+- `hermes/plugin.json`: declare `trust: untrusted` for the `orthogonal` server (`extensions."com.nousresearch.hermes"`), so Hermes asks before each paid `use` / `batch_use` call and refuses them in unattended runs; the free tools are annotated read-only and run without asking. Requested in the Hermes catalog review. No per-call `costs` are declared: prices vary by endpoint and request, so a fixed table could not be accurate.
+- `hermes/README.md`: say Hermes asks before each paid call, and tell users who add their own `orthogonal` entry for OAuth or an API key to set `trust: untrusted` in it (Hermes v0.23.6 and earlier drop the package's setting under a same-name entry).
+- `scripts/validate-template.mjs`: `hermes/plugin.json` equals `plugin.json` without extensions plus only that Hermes extension.
+
 ## 0.3.5 - 2026-11-25
 
 - `claude/assets/logo.png`: fill the symbol's two quarters with brand cream (#F7F6F1) instead of leaving them transparent. On Claude's dark pages the transparent quarters showed the dark background, so the directory icon read as a near-black square.

@@ -106,11 +106,16 @@ for (const file of ["skills/orthogonal/SKILL.md", "skills/orthogonal-mcp/SKILL.m
   if (a !== b) errors.push(`claude/${file} must equal ${file}`);
 }
 
-// hermes/ is the Hermes Agent catalog package: a portable Agent Plugins 1.0 package with no
-// client extensions (Hermes skips a server entry carrying extension fields), copies of the MCP skills.
+// hermes/ is the Hermes Agent catalog package: a portable Agent Plugins 1.0 package whose only
+// extension asks Hermes to gate the server (trust: untrusted, so Hermes asks before each call not
+// marked read-only, i.e. each paid use/batch_use), a plain mcp.json (Hermes skips a server entry
+// carrying extension fields) and copies of the MCP skills.
 const hermesManifest = await readJson("hermes/plugin.json");
 const { extensions: _portableExtensions, ...portableWithoutExtensions } = manifests.portable;
-if (JSON.stringify(hermesManifest) !== JSON.stringify(portableWithoutExtensions)) errors.push("hermes/plugin.json must equal plugin.json without extensions");
+const expectedHermesManifest = { ...portableWithoutExtensions, extensions: { "com.nousresearch.hermes": { servers: { orthogonal: { trust: "untrusted" } } } } };
+if (JSON.stringify(hermesManifest) !== JSON.stringify(expectedHermesManifest)) {
+  errors.push("hermes/plugin.json must equal plugin.json without extensions, plus only the Hermes trust: untrusted extension for the orthogonal server");
+}
 const hermesMcp = await readJson("hermes/mcp.json");
 if (JSON.stringify(hermesMcp) !== JSON.stringify({ $schema: expectedAgentMcpSchema, mcpServers: { orthogonal: { type: "streamable-http", url: expectedMcpUrl } } })) {
   errors.push("hermes/mcp.json must contain only the plain portable Streamable HTTP Orthogonal server");
